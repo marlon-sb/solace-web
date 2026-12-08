@@ -1,4 +1,4 @@
-/* Sereno — Personal Meditation PWA Stylesheet */
+/* Solace — Personal Meditation App Stylesheet */
 :root {
   --bg: #0f1419;
   --bg-elevated: #161e27;
@@ -602,6 +602,7 @@ button {
   color: var(--text-secondary);
 }
 
+.spinning svg,
 .sync-icon-btn.spinning svg {
   animation: spin 0.9s linear infinite;
 }

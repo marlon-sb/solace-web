@@ -1,10 +1,10 @@
 {
   "app": "Solace",
-  "bundleVersion": 1,
-  "versionName": "1.2.0",
+  "bundleVersion": 2,
+  "versionName": "1.2.1",
   "minNativeVersionCode": 3,
-  "publishedAt": "2026-12-08T18:00:43.339Z",
-  "notes": "Versao inicial v1.2.0 com atualizacao automatica OTA",
+  "publishedAt": "2026-12-08T18:15:34.205Z",
+  "notes": "v1.2.1: correcoes de busca, player, sincronizacao e estabilidade",
   "files": [
     {
       "path": "index.html",
@@ -13,13 +13,13 @@
     },
     {
       "path": "styles.css",
-      "sha256": "13939ebecd9896251fd4345f5eef7a3147cc92b548291187c10b50acfc0add85",
-      "size": 30343
+      "sha256": "2dd9232dcf30059d62d79367729b4609a683bccb7e3c20248df2468355e93716",
+      "size": 30358
     },
     {
       "path": "app.js",
-      "sha256": "275499ba73e0368b9b3717ba3656b839f6c618bd6cd91820cfc2ed16e3f2be37",
-      "size": 108405
+      "sha256": "a7ed0a9d76f3b18faf467f1b493d94b0aae61dbd835980a8dbcdf6390cd242de",
+      "size": 110475
     },
     {
       "path": "db.js",

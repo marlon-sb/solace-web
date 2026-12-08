@@ -193,6 +193,8 @@
     otaStatus: null,
     otaReadyInfo: null,
     otaChecking: false,
+    manualScanRequested: false,
+    nativeSyncDone: false,
     // Player
     currentTrack: null,
     currentCourse: null,
@@ -267,7 +269,9 @@
     if (offNav) offNav.textContent = 'Arquivos';
     const offIcon = document.querySelector('.nav-item[data-tab="offline"] .nav-icon');
     if (offIcon) offIcon.innerHTML = ICONS.folder;
-    $playerDownloadBtn.classList.add('hidden');
+    $playerDownloadBtn.style.visibility = 'hidden';
+    $playerDownloadBtn.style.pointerEvents = 'none';
+    $playerDownloadBtn.setAttribute('aria-hidden', 'true');
   }
 
   // --- Audio State Accessors (Unified Native + Web) ---
@@ -571,6 +575,7 @@
   async function syncLibrary({ forceRefresh = false, silent = false } = {}) {
     if (IS_NATIVE) {
       state.syncing = true;
+      state.manualScanRequested = !silent;
       if (!silent) render();
       window.SerenoNative.scanLibrary(Boolean(forceRefresh));
       return;
@@ -1246,12 +1251,10 @@
       showToast(delta > 0 ? 'Esta é a última sessão do curso.' : 'Esta é a primeira sessão do curso.');
       return;
     }
-    if (IS_NATIVE) {
-      if (delta > 0) window.SerenoNative.nextTrack();
-      else window.SerenoNative.prevTrack();
-      return;
-    }
-    playTrack(target, state.currentCourse, state.currentVariant, { openPlayer: state.playerOpen });
+    playTrack(target, state.currentCourse, state.currentVariant, {
+      openPlayer: state.playerOpen,
+      startFromBeginning: true,
+    });
   }
 
   function togglePlayPause() {
@@ -1389,6 +1392,9 @@
         updatedAt: now,
       };
       saveProgress();
+    } else if (state.progress.positions[state.currentTrack.id]) {
+      delete state.progress.positions[state.currentTrack.id];
+      saveProgress();
     }
   }
 
@@ -1415,6 +1421,9 @@
   };
 
   window.onNativeLibrary = function (lib) {
+    const prevCount = state.library?.stats?.trackCount || 0;
+    const wasManual = state.manualScanRequested;
+    state.manualScanRequested = false;
     state.syncing = false;
     state.library = lib;
     state.nativeHasSafFolder = Boolean(lib && lib.hasSafFolder);
@@ -1423,7 +1432,15 @@
     updateNavBadge();
     render();
     if (lib && lib.stats && lib.stats.trackCount > 0) {
-      showToast(`${lib.stats.courseCount} cursos • ${lib.stats.trackCount} sessões prontos offline!`);
+      if (wasManual || (prevCount > 0 && lib.stats.trackCount !== prevCount)) {
+        showToast(`${lib.stats.courseCount} cursos • ${lib.stats.trackCount} sessões prontos offline!`);
+      }
+    } else if (wasManual) {
+      showToast('Nenhum arquivo de áudio encontrado na pasta selecionada.');
+    }
+    if (!state.nativeSyncDone && IS_NATIVE && window.SerenoNative.requestPlaybackSync) {
+      state.nativeSyncDone = true;
+      window.SerenoNative.requestPlaybackSync();
     }
   };
 
@@ -1518,10 +1535,10 @@
 
   window.onNativeWifiProgress = function (prog) {
     state.pcDownloadProgress = prog;
-    if (!document.getElementById('course-dl-fill')) {
-      render();
-    } else {
+    if (document.getElementById('course-dl-fill')) {
       updateDownloadProgressDOM();
+    } else if (state.tab === 'offline' && !state.selectedCourseId) {
+      render();
     }
   };
 
@@ -1679,6 +1696,15 @@
     seekTo(Number($playerSlider.value));
   });
 
+  ['pointerup', 'touchend', 'touchcancel', 'blur'].forEach((evt) => {
+    $playerSlider.addEventListener(evt, () => {
+      if (state.isSeeking) {
+        state.isSeeking = false;
+        seekTo(Number($playerSlider.value));
+      }
+    });
+  });
+
   $playerDownloadBtn.addEventListener('click', () => {
     if (IS_NATIVE || !state.currentTrack || !state.currentCourse || !state.currentVariant) return;
     if (state.offlineMap.has(state.currentTrack.id)) {
@@ -1780,12 +1806,24 @@
     showToast('Backup salvo nos Downloads do celular!');
   }
 
+  function isPlainObject(val) {
+    return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+  }
+
   function applyImportedBackupJson(rawText) {
     try {
       const parsed = JSON.parse(String(rawText));
-      if (!parsed || !parsed.progress) throw new Error('Formato inválido');
-      state.progress = Object.assign({}, defaultProgress, parsed.progress);
-      if (parsed.prefs) {
+      if (!parsed || !isPlainObject(parsed.progress)) throw new Error('Formato inválido');
+      const p = parsed.progress;
+      state.progress = {
+        completed: isPlainObject(p.completed) ? p.completed : {},
+        positions: isPlainObject(p.positions) ? p.positions : {},
+        history: Array.isArray(p.history) ? p.history : [],
+        lastCourseId: typeof p.lastCourseId === 'string' ? p.lastCourseId : null,
+        lastVariantByCourse: isPlainObject(p.lastVariantByCourse) ? p.lastVariantByCourse : {},
+        lastTrackId: typeof p.lastTrackId === 'string' ? p.lastTrackId : null,
+      };
+      if (isPlainObject(parsed.prefs)) {
         state.prefs = Object.assign({}, defaultPrefs, parsed.prefs);
         applyTheme();
       }
@@ -1967,7 +2005,7 @@
           </div>
           <h2 style="font-size:1.18rem; margin-bottom:6px;">Adicione suas meditações</h2>
           <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:16px;">
-            Copie as pastas de áudio (<strong>Grief</strong>, <strong>Managing Anxiety</strong>, <strong>Stress</strong>) para o celular pelo cabo USB e selecione a pasta abaixo — ou baixe direto do PC pelo Wi-Fi.
+            Copie suas pastas de áudios de meditação para o celular pelo cabo USB e selecione a pasta abaixo — ou baixe direto do PC pelo Wi-Fi.
           </p>
           <div style="display:flex; flex-direction:column; gap:10px;">
             <button class="btn-primary" style="width:100%;" data-action="pick-folder" type="button">Escolher pasta no celular</button>
@@ -2048,7 +2086,7 @@
     `;
   }
 
-  function renderCoursesView() {
+  function renderFilteredCoursesMarkup() {
     const courses = getCourses();
     const q = state.searchQuery.trim().toLowerCase();
 
@@ -2064,6 +2102,16 @@
       return true;
     });
 
+    return filtered.length > 0
+      ? `<div class="course-list">${filtered.map(renderCourseCard).join('')}</div>`
+      : `<div class="card empty-state"><h3>Nenhum curso encontrado</h3><p>${
+          IS_NATIVE
+            ? 'Vá na aba Arquivos para selecionar a pasta com seus MP3s no celular.'
+            : 'Tente outro filtro ou sincronize com a pasta do PC.'
+        }</p></div>`;
+  }
+
+  function renderCoursesView() {
     const filters = IS_NATIVE
       ? [
           { id: 'all', label: 'Todos' },
@@ -2101,15 +2149,9 @@
           .join('')}
       </div>
 
-      ${
-        filtered.length > 0
-          ? `<div class="course-list">${filtered.map(renderCourseCard).join('')}</div>`
-          : `<div class="card empty-state"><h3>Nenhum curso encontrado</h3><p>${
-              IS_NATIVE
-                ? 'Vá na aba Arquivos para selecionar a pasta com seus MP3s no celular.'
-                : 'Tente outro filtro ou sincronize com a pasta do PC.'
-            }</p></div>`
-      }
+      <div id="courses-results-container">
+        ${renderFilteredCoursesMarkup()}
+      </div>
     `;
   }
 
@@ -2642,12 +2684,9 @@
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
-        const pos = searchInput.selectionStart;
-        render();
-        const fresh = document.getElementById('course-search-input');
-        if (fresh) {
-          fresh.focus();
-          fresh.setSelectionRange(pos, pos);
+        const container = document.getElementById('courses-results-container');
+        if (container) {
+          container.innerHTML = renderFilteredCoursesMarkup();
         }
       });
     }
@@ -2763,6 +2802,10 @@
 
     const wifiDlId = el.getAttribute('data-wifi-dl');
     if (wifiDlId && IS_NATIVE && state.pcRemoteLibrary) {
+      if (state.pcDownloadProgress) {
+        showToast('Já existe um download em andamento.');
+        return;
+      }
       const rc = state.pcRemoteLibrary.courses.find((c) => c.id === wifiDlId);
       if (rc) {
         state.pcDownloadProgress = {
@@ -2803,6 +2846,7 @@
         render();
       }
     } else if (action === 'pick-folder' && IS_NATIVE) {
+      state.manualScanRequested = true;
       window.SerenoNative.pickFolder();
     } else if (action === 'fetch-pc' && IS_NATIVE) {
       const url = (state.pcServerUrl || '').trim();
@@ -2912,7 +2956,11 @@
         window.SerenoNative.confirmBootOk();
       }
       window.SerenoNative.scanLibrary(false);
-      window.SerenoNative.requestPlaybackSync();
+      // If cached library is already hydrated, sync playback right away too; otherwise onNativeLibrary triggers sync
+      if (getCourses().length > 0 && window.SerenoNative.requestPlaybackSync) {
+        state.nativeSyncDone = true;
+        window.SerenoNative.requestPlaybackSync();
+      }
       return;
     }
 
