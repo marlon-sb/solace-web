@@ -1,10 +1,10 @@
 {
   "app": "Solace",
-  "bundleVersion": 2,
-  "versionName": "1.2.1",
+  "bundleVersion": 3,
+  "versionName": "1.2.2",
   "minNativeVersionCode": 3,
-  "publishedAt": "2026-12-08T18:15:34.205Z",
-  "notes": "v1.2.1: correcoes de busca, player, sincronizacao e estabilidade",
+  "publishedAt": "2026-12-08T18:30:17.761Z",
+  "notes": "Topo da tela Hoje mais limpo",
   "files": [
     {
       "path": "index.html",
@@ -18,8 +18,8 @@
     },
     {
       "path": "app.js",
-      "sha256": "a7ed0a9d76f3b18faf467f1b493d94b0aae61dbd835980a8dbcdf6390cd242de",
-      "size": 110475
+      "sha256": "b84eee7b098dba875368c5de751858d4fa5c7c458cfe98225bf5859d51922ea7",
+      "size": 110222
     },
     {
       "path": "db.js",

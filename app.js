@@ -1864,10 +1864,6 @@
             <div class="greeting-date">${escapeHtml(dateStr)}</div>
             <h1 class="page-title">${greeting}</h1>
           </div>
-          <button class="status-pill online" data-action="sync-force" type="button" title="Re-escanear pasta">
-            <span class="status-dot"></span>
-            <span>${state.syncing ? 'Lendo...' : 'Offline • Local'}</span>
-          </button>
         </header>
       `;
     }
