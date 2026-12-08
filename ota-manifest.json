@@ -1,0 +1,55 @@
+{
+  "app": "Solace",
+  "bundleVersion": 1,
+  "versionName": "1.2.0",
+  "minNativeVersionCode": 3,
+  "publishedAt": "2026-12-08T18:00:43.339Z",
+  "notes": "Versao inicial v1.2.0 com atualizacao automatica OTA",
+  "files": [
+    {
+      "path": "index.html",
+      "sha256": "bd14d968a0859212ed60b15ea7f43c4417fd44f0f030f9c1028831ea704dfb69",
+      "size": 8656
+    },
+    {
+      "path": "styles.css",
+      "sha256": "13939ebecd9896251fd4345f5eef7a3147cc92b548291187c10b50acfc0add85",
+      "size": 30343
+    },
+    {
+      "path": "app.js",
+      "sha256": "275499ba73e0368b9b3717ba3656b839f6c618bd6cd91820cfc2ed16e3f2be37",
+      "size": 108405
+    },
+    {
+      "path": "db.js",
+      "sha256": "15d13c99f50d830489b775b138658d4ec86bc8a6a095e6d9313322d7a307a804",
+      "size": 4968
+    },
+    {
+      "path": "manifest.webmanifest",
+      "sha256": "9cc8b30ffa39a3bea38905d6717348c558924ab5e1d069fac1c53ef0ecf6bc92",
+      "size": 755
+    },
+    {
+      "path": "icons/icon-192.png",
+      "sha256": "39af84f23bd50ba8babc935bee2dc33f8af6e18faf424f30a1e1c320b54374ab",
+      "size": 21662
+    },
+    {
+      "path": "icons/icon-512.png",
+      "sha256": "fa7bff4b58d8035b8e570669d40843ed4618f94d37563ad114b77c99f7d5d5e5",
+      "size": 86109
+    },
+    {
+      "path": "icons/icon-maskable-512.png",
+      "sha256": "5b5d8c197cdb8c9d9a036ec71e6f8a7d0ee3977c8a2570b17207568315df56a9",
+      "size": 69537
+    },
+    {
+      "path": "icons/icon.svg",
+      "sha256": "0ac3c9a1a022c388b0927f634853367dabb4157a0295fe4dcbfc1dd49055ce92",
+      "size": 1135
+    }
+  ]
+}
