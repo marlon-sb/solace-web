@@ -1313,10 +1313,10 @@
 
   function updatePlayerSourceUI() {
     if (IS_NATIVE) {
-      $playerSourcePill.textContent = 'No celular • Offline';
-      $playerSourcePill.classList.add('offline');
+      $playerSourcePill.classList.add('hidden');
       return;
     }
+    $playerSourcePill.classList.remove('hidden');
     const isOff = state.currentSource === 'offline';
     $playerSourcePill.textContent = isOff ? 'Offline (no celular)' : 'Wi-Fi (PC)';
     $playerSourcePill.classList.toggle('offline', isOff);
@@ -1433,7 +1433,7 @@
     render();
     if (lib && lib.stats && lib.stats.trackCount > 0) {
       if (wasManual || (prevCount > 0 && lib.stats.trackCount !== prevCount)) {
-        showToast(`${lib.stats.courseCount} cursos • ${lib.stats.trackCount} sessões prontos offline!`);
+        showToast(`${lib.stats.courseCount} cursos • ${lib.stats.trackCount} sessões carregados!`);
       }
     } else if (wasManual) {
       showToast('Nenhum arquivo de áudio encontrado na pasta selecionada.');
@@ -1549,7 +1549,7 @@
     } else if (res && res.cancelled) {
       showToast(`Download pausado (${res.downloadedCount || 0} sessões salvas).`);
     } else {
-      showToast('Curso salvo no celular! Pronto para usar 100% offline.');
+      showToast('Curso baixado com sucesso!');
     }
     render();
   };
@@ -1887,17 +1887,22 @@
 
   function renderCourseCard(course) {
     const cs = getCourseStats(course);
-    let offClass = 'none';
-    let offLabel = formatBytes(course.totalBytes);
+    let badgeHtml = '';
     if (IS_NATIVE) {
-      offClass = 'full';
-      offLabel = '✓ No celular';
-    } else if (cs.isFullyOffline) {
-      offClass = 'full';
-      offLabel = '✓ Offline';
-    } else if (cs.offlineCount > 0) {
-      offClass = 'partial';
-      offLabel = `${cs.offlineCount}/${cs.total} offline`;
+      if (cs.total > 0 && cs.completedCount === cs.total) {
+        badgeHtml = '<span class="offline-chip full">✓ Concluído</span>';
+      }
+    } else {
+      let offClass = 'none';
+      let offLabel = formatBytes(course.totalBytes);
+      if (cs.isFullyOffline) {
+        offClass = 'full';
+        offLabel = '✓ Offline';
+      } else if (cs.offlineCount > 0) {
+        offClass = 'partial';
+        offLabel = `${cs.offlineCount}/${cs.total} offline`;
+      }
+      badgeHtml = `<span class="offline-chip ${offClass}">${offLabel}</span>`;
     }
 
     const durationSummary = cs.variant
@@ -1912,7 +1917,7 @@
         <div class="course-body">
           <div class="course-top-row">
             <div class="course-name">${escapeHtml(course.title)}</div>
-            <span class="offline-chip ${offClass}">${offLabel}</span>
+            ${badgeHtml}
           </div>
           <div class="course-meta">
             ${cs.total} sessões • ~${durationSummary}${course.artist ? ' • ' + escapeHtml(course.artist) : ''}
@@ -1974,7 +1979,7 @@
           <div class="hero-motif" style="color:${hero.course.theme.orbFrom};">${getMotifSvg(hero.course.theme.motif)}</div>
           <div class="hero-eyebrow">
             <span>${hero.isResume ? 'Em andamento' : 'Sua próxima prática'}</span>
-            <span class="hero-badge">${isOff ? 'Offline' : 'Wi-Fi'}</span>
+            ${IS_NATIVE ? '' : `<span class="hero-badge">${isOff ? 'Offline' : 'Wi-Fi'}</span>`}
           </div>
           <div class="hero-course">${escapeHtml(hero.course.title)}</div>
           <div class="hero-session">${escapeHtml(hero.track.title)} • ${durText}</div>
@@ -2343,7 +2348,7 @@
                   <div style="min-width:0; flex:1;">
                     <div style="font-size:0.92rem; font-weight:650;">${escapeHtml(rc.title)}</div>
                     <div style="font-size:0.76rem; color:var(--text-muted); margin-top:2px;">
-                      ${rc.trackCount} sessões • ${formatBytes(rc.totalBytes)}${hasLocal ? ' • ✓ Já no celular' : ''}
+                      ${rc.trackCount} sessões • ${formatBytes(rc.totalBytes)}${hasLocal ? ' • ✓ Baixado' : ''}
                     </div>
                   </div>
                   <button class="btn-secondary" style="min-height:38px; padding:0 12px; font-size:0.8rem;" data-wifi-dl="${escapeHtml(rc.id)}" type="button">
@@ -2366,7 +2371,7 @@
       </header>
 
       <section class="card">
-        <h2 class="section-title" style="margin-bottom:8px;">Pasta no celular (USB)</h2>
+        <h2 class="section-title" style="margin-bottom:8px;">Pasta de áudios (USB)</h2>
         <div class="status-list" style="margin-bottom:14px;">
           <div class="status-item">
             <span class="status-item-label">Pasta selecionada</span>
